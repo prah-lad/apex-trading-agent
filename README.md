@@ -1,36 +1,51 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# APEX — AI Market Dashboard and Trading Simulation
 
-## Getting Started
+**Status: integration prototype with simulated trade results.** APEX combines Hyperliquid market data, Claude-generated analysis, and a React interface. It demonstrates API integration and application state; it is not evidence of profitable trading or a validated backtesting system.
 
-First, run the development server:
+## What the implementation does
 
-```bash
+- Requests market data from Hyperliquid and displays asset information.
+- Sends analysis requests through the server-side `POST /api/claude` route.
+- Displays model-generated decisions, confidence, and rationale.
+- Updates a simulated portfolio and trade log.
+- Reads and writes trade records and portfolio snapshots using Supabase.
+
+## How simulated results work
+
+In `src/components/TradingAgent.tsx`, the displayed trade profit/loss is estimated from the selected asset's 24-hour price change, the hypothetical trade size, and a 0.1 scaling factor. This is not realized profit/loss from executed exchange orders or a time-consistent backtest. The reviewed flow does not place exchange orders.
+
+Model confidence is a model output, not a calibrated probability of success. Stop-loss and take-profit suggestions do not establish that those orders are executed.
+
+## Stack
+
+Next.js, React, TypeScript, Supabase, Hyperliquid market-data API, and the Anthropic Messages API. Exact dependency versions and commands are in `package.json` and the lockfile.
+
+## Local setup
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Configure these environment variable names in an untracked `.env.local` before running the full integration:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `ANTHROPIC_API_KEY`: server-side API credential.
+- `NEXT_PUBLIC_SUPABASE_URL`: Supabase project URL.
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`: public client key; database access still needs appropriate policies.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Supabase storage expects `trades` and `portfolio_snapshots` tables. The fields used by the client are documented by the functions in `src/lib/supabase.ts`; this repository does not currently include a complete schema migration. A database must be configured separately for persistence to function.
 
-## Learn More
+The AI request route needs access controls and usage limits before an unrestricted public deployment. Credentials are not required merely to inspect the source.
 
-To learn more about Next.js, take a look at the following resources:
+## Code guide
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `src/components/TradingAgent.tsx`: market retrieval, model requests, simulated portfolio, and interface.
+- `src/app/api/claude/route.ts`: server-side Anthropic request forwarding.
+- `src/lib/supabase.ts`: persistence helpers and expected record fields.
+- `src/app/page.tsx`: page entry point.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Next evaluation steps
 
-## Deploy on Vercel
+Separate simulated balances from real execution records; define a historical evaluation dataset; account for timing, transaction costs, and slippage; compare against a benchmark; and publish reproducible results before making strategy-performance claims.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+[Portfolio](https://prah-lad.github.io/)
